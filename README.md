@@ -128,6 +128,7 @@ the graphics chip was the limit, in fights the processor.
 | Every lamp is calculated for every surface near it | The game only checks a rough distance | Lamps that don't reach a surface are left out, and the surface gets a shorter graphics program |
 | Far characters are drawn in more detail than you can see | The game switches to its simpler models only from 8 to 10 metres | They are used from 6 metres, where the small screen hardly shows the difference |
 | One processor core does most of the work while the others wait | Much of the work runs only on the main thread. When it does ask the others for help, it waits even for a helper that found nothing to do | More work is shared, and the main thread no longer waits for helpers that have nothing to do |
+| The game goes through the same long lists again and again | Every kind of object has its own list, and most are empty. In every frame the game still asks each list several times whether it has something to move or to draw, and calls functions that do nothing | Each list is walked once and the empty calls are left out. The result was compared with the game's own, list by list, without a difference. Not measured on a Vita yet |
 | Effects cost time even when nobody can see them | Sparks, dust and smoke are moved in every frame, in every direction | Unseen ones are updated less often |
 | Things that don't move are recalculated in every frame | The game doesn't check whether anything has changed | Objects at rest take a much shorter step |
 | Frame rate drops near machines with blades | They delete and rebuild their hit areas in every frame, near or far | Far away, this is done less often |
@@ -151,7 +152,7 @@ This brought most places in Episode 1 to 23 to 30 frames per second (measured on
 | Problem | Cause | What we did |
 |---|---|---|
 | Blurry textures | They are 2 to 8 times smaller than on the PC | Patch 2 brings back larger ones, as far as the memory allows |
-| Nets and grates turn into dots from a distance | The wire is lost in the smaller copies of the texture | Patch 2 contains new small copies that keep the wire |
+| Nets and grates turn into dots from a distance | The wire is lost in the smaller copies of the texture | Patch 2 contains new small copies that keep the wire, also for branches, barbed wire and chains |
 | Textures stretched into stripes on door frames, beams and pipes | These surfaces got a strip of the texture only a few pixels wide. The PC version has the same mistake | They get a proper piece of the texture (patch 2) |
 | Grass or mud ends in a straight line | The upper ground layer is still fully visible where it stops | It fades out at its edge. Not checked by eye in the later stages yet |
 | Dark areas look grey | The colour settings of each stage were left out | Patch 2 brings back the PC's |
