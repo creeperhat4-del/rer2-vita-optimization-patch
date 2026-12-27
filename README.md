@@ -12,8 +12,8 @@ There are three patches and an optional icon, so you can take only what you want
 | 3 | [Better sound](#3-better-sound) | Clearer voices and effects, from the PC version | Optional |
 | + | [New icon](#optional-new-icon) | A LiveArea icon that is not squished | Optional |
 
-> **Status: in development. There is nothing to download yet.** The first release and exact installation steps will be added
-> here. What works and what doesn't is under [Status](#status).
+> **Status: in development. There is nothing to download yet.** How the installation will work is
+> described under [Installing](#installing), and what works so far under [Status](#status).
 
 ## Please read first: these patches are vibecoded
 
@@ -104,7 +104,8 @@ muffled.
 The game's icon on the Vita is its wide title picture squeezed into a square, which makes the eye oval and the logo narrow. The
 new icon shows the same picture in its real proportions, with the logo readable below the eye.
 
-It is separate from the three patches and changes nothing in the game. A script will make it from your own copies of the Vita
+It is separate from the three patches and changes nothing in the game (see
+[how to install it](#installing-the-icon-optional)). A script will make it from your own copies of the Vita
 and PC versions, because it consists of the game's art.
 
 ## Status
@@ -136,17 +137,122 @@ Speed in Episode 1, on a real Vita at the normal clock speed (processor 333 MHz,
 
 ## Installing
 
-The steps will be written here with the first release. In short, you will need:
+> **The scripts are not released yet**, so you can't follow these steps today. They show how the installation will work. File
+> names may still change before the first release.
 
-- a PS Vita on HENkaku/Ensō (PS TV is not tested), with the [rePatch](https://github.com/SonicMastr/rePatch-reLoaded) plugin;
-- the game, as listed under [No game files included](#no-game-files-included);
-- a PC to run the scripts;
+There are two ways to install, plus the optional icon:
+
+| Way | What it does | Tested on a real Vita |
+|---|---|---|
+| [A. With rePatch](#way-a-with-repatch-recommended) | Puts the patches next to the game. The game's own files stay untouched, and undoing it is easy | Yes, this is how we play |
+| [B. Into the game](#way-b-into-the-game-to-save-space-experimental) | Way A, and then replaces the game's big data file with a smaller one. Saves about 0.8 GB | **No** |
+| [Icon](#installing-the-icon-optional) | Changes only the picture on the home screen | Yes, installed on ours |
+
+### Before you start
+
+You need:
+
+- a PS Vita on HENkaku/Ensō (PS TV is not tested), with [VitaShell](https://github.com/TheOfficialFloW/VitaShell);
+- the [rePatch](https://github.com/SonicMastr/rePatch-reLoaded) plugin, installed as its own page describes;
+- the game with update 1.04, and for patches 2 and 3 the PC version, as listed under
+  [No game files included](#no-game-files-included);
+- a PC to run the scripts, and a way to copy files to the Vita (VitaShell's USB or FTP connection);
 - up to about 1.2 GB of free space on `ux0:` for all three patches.
 
-**Turn VitaGrafix off for this game.** It was off in all our tests, and both change the picture size.
+Then:
 
-**Back up your save before you start.** Every improvement has its own switch file, so a single one can be turned off if it
-causes trouble.
+1. **Back up your save.**
+2. **Turn VitaGrafix off for this game.** It was off in all our tests, and both change the picture size.
+3. **Close the game completely.** Don't copy anything while it is running or suspended.
+
+### Way A: with rePatch (recommended)
+
+**1. Make the files on your PC.** The scripts read your own copies of the game and make one folder for each patch. Each has the
+same layout as the Vita's `ux0:`:
+
+```
+1-optimizations/
+  rePatch/PCSE00608/eboot.bin            your game program, changed
+  rePatch/PCSE00608/rer2perf.suprx       the patch itself
+  data/rer2perf/                         its tables and switch files
+2-textures/
+  data/rer2perf/tex/                     the better textures
+  data/rer2perf/tex.txt                  switches them on
+3-sound/
+  data/rer2perf/snd.bin                  the better sounds
+  data/rer2perf/sndpk.txt                switches them on
+```
+
+This shows the main files only. The folders will contain a few more.
+
+**2. Copy patch 1.** Copy the contents of `1-optimizations` to `ux0:`. If the Vita asks whether to merge folders, say yes. You
+should now have:
+
+- `ux0:rePatch/PCSE00608/eboot.bin`
+- `ux0:rePatch/PCSE00608/rer2perf.suprx`
+- `ux0:data/rer2perf/`
+
+You don't need to add anything to the taiHEN `config.txt` apart from rePatch itself.
+
+**3. Start the game once.** If it reaches the main menu, close it again and continue.
+
+**4. Copy patch 2 and patch 3, if you want them.** Copy the contents of each folder to `ux0:` in the same way. Always copy the
+whole `tex` folder: its files share textures with each other, so a missing file also affects other stages.
+
+**To update,** close the game and copy the new files over the old ones. `eboot.bin` and `rer2perf.suprx` belong together, so
+always replace both.
+
+**To undo it,** close the game and delete:
+
+| To remove | Delete |
+|---|---|
+| Better textures | `ux0:data/rer2perf/tex/` and `ux0:data/rer2perf/tex.txt` |
+| Better sound | `ux0:data/rer2perf/snd.bin` and `ux0:data/rer2perf/sndpk.txt` |
+| Everything | `ux0:rePatch/PCSE00608/` and `ux0:data/rer2perf/` |
+
+If you use other rePatch mods for this game, delete only our two files from `ux0:rePatch/PCSE00608/`.
+
+### Way B: into the game, to save space (experimental)
+
+> **Not tested on a real Vita yet.** Use way A unless you are short of space and can reinstall the game.
+
+The game's data file, `package.dat`, still holds 0.8 GB of old files that update 1.04 has replaced. A script will make a copy
+without them: 1.62 GB instead of 2.45 GB. Nothing the updated game uses is left out.
+
+The better textures and sounds still stay in `ux0:data/rer2perf/`. They are too big for the memory the game sets aside for its
+own files, so our patch has to load them. The low-quality ones stay in the game, because it falls back on them when a better one
+doesn't fit.
+
+You can't simply copy the file into the game's folder: the Vita normally keeps installed games encrypted. The smaller file
+therefore goes through rePatch too.
+
+1. Install way A and check that the game runs.
+2. Make sure you have 1.7 GB free. You only need it until step 6.
+3. Make the smaller file on your PC. The script writes `package.dat` and `toc.dat`, which belong together.
+4. Copy both to `ux0:rePatch/PCSE00608/nativePSVita/arc/`.
+5. **Rename** the original `ux0:app/PCSE00608/nativePSVita/arc/package.dat` to `package.old`. Don't delete it yet.
+6. Start the game and load a save. **Only if everything works,** delete `package.old`. This is what frees the space.
+
+**To undo it before step 6,** give the original its name back and delete the two files from the rePatch folder. **After step 6,**
+you have to reinstall the game and update 1.04. Your save is stored separately, but keep the backup.
+
+### Installing the icon (optional)
+
+The icon works with or without the patches.
+
+1. Make `icon0.png` with the script on your PC.
+2. In VitaShell, open `ur0:appmeta/PCSE00608/` and copy the old `icon0.png` somewhere safe.
+3. Copy the new `icon0.png` into that folder, over the old one.
+4. If the home screen still shows the old icon, restart the Vita.
+
+**To undo it,** copy the old `icon0.png` back. Reinstalling the game may also bring the old icon back.
+
+### If something goes wrong
+
+- **The game doesn't start:** delete the two files from `ux0:rePatch/PCSE00608/`. The game then runs as it did before.
+- **It runs, but nothing has changed:** check that rePatch is active, and that the folder name is exactly `PCSE00608`.
+- **Only one thing is wrong:** remove patch 2 or 3 first, to see which patch causes it. Then
+  [report it](#reporting-a-problem).
 
 ## Recommended clock speeds
 
@@ -165,7 +271,7 @@ Vita warmer. All speeds listed under [Status](#status) were measured at the norm
 
 Open an issue and include:
 
-- which of the three patches you use;
+- which of the three patches you use, and whether you installed them the first or the second way (A or B);
 - your Vita model, firmware, clock speeds and other plugins;
 - the episode or Raid mission, and roughly where you were;
 - what you did and what happened, with a screenshot if something looks wrong.
