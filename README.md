@@ -131,6 +131,8 @@ the graphics chip was the limit, in fights the processor.
 | Effects cost time even when nobody can see them | Sparks, dust and smoke are moved in every frame, in every direction | Unseen ones are updated less often |
 | Things that don't move are recalculated in every frame | The game doesn't check whether anything has changed | Objects at rest take a much shorter step |
 | Frame rate drops near machines with blades | They delete and rebuild their hit areas in every frame, near or far | Far away, this is done less often |
+| The main menu runs at about 15 frames per second | TV noise and other effects are calculated for every point of the whole screen | The picture behind them is drawn smaller, with shorter graphics programs. Not measured on a Vita yet |
+| Walls between you and a sound are looked up again in every frame | The game does this for every sound that is playing, to muffle it | The answer is kept for a few frames while you and the sound hardly move. What enemies hear is not changed. Not measured on a Vita yet |
 
 This brought most places in Episode 1 to 23 to 30 frames per second (measured on a Vita, details under [Status](#status)).
 
@@ -176,6 +178,10 @@ Changing this much also broke things. We found and fixed these on the way:
 - **A freeze after loading a save.** It was probably caused by our code for doors, where two threads waited for each other. It
   was corrected and has not come back so far.
 - **Enemies without an upper body.** One of our shortcuts skipped too much, so we removed it.
+- **Burnt-out light with the PC's textures.** The PC's baked light is several times brighter in the lit spots than the Vita's.
+  We soften it. Raid mode was forgotten at first and got the same fix later.
+- **Missing pieces in two Raid stages.** Two of our lists of hidden rooms treated surfaces as walls that are never drawn. We found
+  this by calculation before anyone played with them, and took both lists out until they are corrected.
 
 What we have not solved yet is listed under [Known problems](#status).
 
@@ -203,7 +209,7 @@ Speed in Episode 1, on a real Vita at the normal clock speed (processor 333 MHz,
 **Known problems:**
 
 - A steady 30 frames per second is not reached yet, mostly in fights with many enemies.
-- The main menu, the inventory and the Raid results screen are still slow.
+- The inventory and the Raid results screen are still slow. For the main menu there is a fix, but it has not been measured on a Vita yet.
 - Edges look jagged: the game draws its 3D picture at 720x408 and enlarges it.
 - Some sounds may still start late, or a voice line may end early.
 - Online play (Raid co-op) has not been tested. Changes that could make two consoles disagree about enemies or objects are
