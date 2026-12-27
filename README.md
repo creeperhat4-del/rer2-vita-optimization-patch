@@ -73,6 +73,9 @@ Other regions and versions of the Vita game are not supported. The patches rely 
 
 The patch is meant to leave enemy behaviour, damage and difficulty exactly as they are.
 
+The causes of these problems, and the others we found, are described under
+[What was wrong with the game](#what-was-wrong-with-the-game-and-how-we-fixed-it).
+
 ## 2. Better textures
 
 The Vita version's textures are 2 to 8 times smaller than the PC's.
@@ -107,6 +110,74 @@ new icon shows the same picture in its real proportions, with the logo readable 
 It is separate from the three patches and changes nothing in the game (see
 [how to install it](#installing-the-icon-optional)). A script will make it from your own copies of the Vita
 and PC versions, because it consists of the game's art.
+
+## What was wrong with the game, and how we fixed it
+
+These are the problems we found in the Vita version, what causes them, and what the patches do. Unless noted, the fix is part of
+patch 1. Most of the fixes have been played on a real Vita in Episode 1. For the later episodes and most of Raid mode, we have
+only tested in the Vita3K emulator so far.
+
+### Speed
+
+Many places ran at only 15 to 20 frames per second, and the slowest rooms at 13 to 16. There was no single cause. In calm rooms
+the graphics chip was the limit, in fights the processor.
+
+| Problem | Cause | What we did |
+|---|---|---|
+| Rooms behind walls are drawn | 24 stages have lists for hiding them, but those never work: the game compares the name of the room part with the name of its type, so nothing ever matches | We calculated in advance what can be seen from every spot, and the game skips the rest. In one heavy spot, 58,765 of 75,046 triangles were not needed |
+| Every lamp is calculated for every surface near it | The game only checks a rough distance | Lamps that don't reach a surface are left out, and the surface gets a shorter graphics program |
+| Far characters are drawn in more detail than you can see | The game switches to its simpler models only from 8 to 10 metres | They are used from 6 metres, where the small screen hardly shows the difference |
+| One processor core does most of the work while the others wait | Much of the work runs only on the main thread. When it does ask the others for help, it waits even for a helper that found nothing to do | More work is shared, and the main thread no longer waits for helpers that have nothing to do |
+| Effects cost time even when nobody can see them | Sparks, dust and smoke are moved in every frame, in every direction | Unseen ones are updated less often |
+| Things that don't move are recalculated in every frame | The game doesn't check whether anything has changed | Objects at rest take a much shorter step |
+| Frame rate drops near machines with blades | They delete and rebuild their hit areas in every frame, near or far | Far away, this is done less often |
+
+This brought most places in Episode 1 to 23 to 30 frames per second (measured on a Vita, details under [Status](#status)).
+
+### Loading, freezes and crashes
+
+| Problem | Cause | What we did |
+|---|---|---|
+| Very long loading: 129 seconds from the start to the first level | The game reads 4 KB at a time, with several file operations for each piece, and one thread does all the unpacking. The first level also unpacks 30,496 graphics programs, of which only a small part is ever used | Files stay open, larger pieces are read, more threads unpack, and many programs are only unpacked when they are first needed. Now 54 seconds, measured on a Vita |
+| The game freezes while loading | Two threads signal each other. If the timing is unlucky, one deletes the other's "done" signal and then waits for it forever | The signal is no longer deleted. The fix is four bytes long |
+| Short freeze at checkpoints | The save is copied several times and checked with a slow calculation, all within one frame | The game makes one copy, and the rest happens in the background. The saved file is the same |
+| The loading screen never ends at doors that need both characters, and enemies keep attacking behind it | If a character is hit or grabbed at the wrong moment, the door gives up but never removes the loading screen. We found this by reading the code; it fits what we saw on the Vita | The loading screen is removed in that case too. Where such a door leads to the next stage, the game also pauses until loading is done |
+| Rare crash when changing areas | An effect that survives the change still uses the colours of an area that is already deleted | The link to the deleted area is removed |
+
+### Picture
+
+| Problem | Cause | What we did |
+|---|---|---|
+| Blurry textures | They are 2 to 8 times smaller than on the PC | Patch 2 brings back larger ones, as far as the memory allows |
+| Nets and grates turn into dots from a distance | The wire is lost in the smaller copies of the texture | Patch 2 contains new small copies that keep the wire |
+| Textures stretched into stripes on door frames, beams and pipes | These surfaces got a strip of the texture only a few pixels wide. The PC version has the same mistake | They get a proper piece of the texture (patch 2) |
+| Grass or mud ends in a straight line | The upper ground layer is still fully visible where it stops | It fades out at its edge. Not checked by eye in the later stages yet |
+| Dark areas look grey | The colour settings of each stage were left out | Patch 2 brings back the PC's |
+| Characters have no shadows | They were removed for the Vita | We added simple ones that fall away from the lamps |
+| Characters look flat, or black beside a bright lamp | An even light, 5 to 20 times stronger than on the PC, hides their shape, and most lamps light only the room | Less even light, and the light of the room now reaches the characters |
+| Blood glows in the dark | It ignores the light around it | It takes on the light of its surroundings |
+| Hits look like a red cloud | About 30 small 3D pieces and red smoke at once | Smaller, thinner pieces. Not seen on a Vita yet |
+| The flashlight has a hard edge | Its light doesn't fade out | A softer edge with faint rings, like a real flashlight |
+| Pieces of broken boxes hang in the air | They collide as full rectangles, even where the wood is broken off, so one piece rests on another's empty corner | The collision shapes of the worst pieces now fit the wood |
+
+### Sound
+
+| Problem | Cause | What we did |
+|---|---|---|
+| Voices and effects sound muffled | They are stored at 12 kHz, so everything above 6 kHz is missing | Patch 3 replaces them with the PC's at 24 kHz. We had to write our own encoder for the Vita's sound format |
+| Sounds start late or not at all in busy scenes | The sound thread gets its turn only when the graphics and game threads leave a gap | It gets its turn earlier. Better, but we can't say yet that it is solved |
+
+### Mistakes of our own
+
+Changing this much also broke things. We found and fixed these on the way:
+
+- **Better sound at 48 kHz was too much for the Vita.** It crackled, then went silent. That is why patch 3 uses 24 kHz.
+- **Larger textures used up the memory needed for saving.** The patch now always keeps some free.
+- **A freeze after loading a save.** It was probably caused by our code for doors, where two threads waited for each other. It
+  was corrected and has not come back so far.
+- **Enemies without an upper body.** One of our shortcuts skipped too much, so we removed it.
+
+What we have not solved yet is listed under [Known problems](#status).
 
 ## Status
 
