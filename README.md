@@ -165,7 +165,7 @@ This brought most places in Episode 1 to 23 to 30 frames per second (measured on
 | Problem | Cause | What we did |
 |---|---|---|
 | Voices and effects sound muffled | They are stored at 12 kHz, so everything above 6 kHz is missing | Patch 3 replaces them with the PC's at 24 kHz. We had to write our own encoder for the Vita's sound format |
-| Sounds start late or not at all in busy scenes | The sound thread gets its turn only when the graphics and game threads leave a gap | It gets its turn earlier. Better, but we can't say yet that it is solved |
+| Sounds start late or not at all in busy scenes | The sound thread gets its turn only when the graphics and game threads leave a gap | It gets its turn earlier. In a long session on a Vita, it had to wait longer than 10 milliseconds in 1.8 % of its turns instead of 9.4 %. Whether every late sound is gone, we can't say yet |
 
 ### Mistakes of our own
 
@@ -198,6 +198,7 @@ Speed in Episode 1, on a real Vita at the normal clock speed (processor 333 MHz,
 | Episode 1 | Yes | Played to the end |
 | Episodes 2 to 4 and the extra episodes | Yes | Not yet |
 | Raid mode | In progress | Briefly |
+| Online co-op | See below | Not yet |
 
 **Known problems:**
 
@@ -205,6 +206,9 @@ Speed in Episode 1, on a real Vita at the normal clock speed (processor 333 MHz,
 - The main menu, the inventory and the Raid results screen are still slow.
 - Edges look jagged: the game draws its 3D picture at 720x408 and enlarges it.
 - Some sounds may still start late, or a voice line may end early.
+- Online play (Raid co-op) has not been tested. Changes that could make two consoles disagree about enemies or objects are
+  meant to switch themselves off during an online game, but nobody has tried this with two Vitas yet. If you can, please
+  [report how it went](#reporting-a-problem), and say whether both players had the patch.
 
 ## Installing
 
