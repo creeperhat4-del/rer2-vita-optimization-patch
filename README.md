@@ -232,6 +232,8 @@ You need:
 - the game with update 1.04, and for patches 2 and 3 the PC version, as listed under
   [No game files included](#no-game-files-included);
 - a PC to run the scripts, and a way to copy files to the Vita (VitaShell's USB or FTP connection);
+- on that PC: Python 3.9 or newer, numpy for patch 2, and ffmpeg plus a C compiler (gcc or clang) for patch 3. About 1.5 GB of
+  free space;
 - up to about 1.2 GB of free space on `ux0:` for all three patches.
 
 Then:
@@ -242,8 +244,16 @@ Then:
 
 ### Way A: with rePatch (recommended)
 
-**1. Make the files on your PC.** The scripts read your own copies of the game and make one folder for each patch. Each has the
-same layout as the Vita's `ux0:`:
+**1. Make the files on your PC.** In the folder of the release, run:
+
+```
+python3 tools/make_all.py "<decrypted eboot.bin of update 1.04>" "<folder of the PC game>" output
+```
+
+To make only some of the patches, add their numbers at the end, for example `1 3`. Patch 1 alone doesn't need the PC game: write
+`-` instead of its folder.
+
+The scripts only read your copies of the game. They make one folder for each patch, with the same layout as the Vita's `ux0:`:
 
 ```
 1-optimizations/
