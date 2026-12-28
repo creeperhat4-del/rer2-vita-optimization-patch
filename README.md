@@ -209,17 +209,18 @@ Speed in Episode 1, on a real Vita at the normal clock speed (processor 333 MHz,
 | Episode 1 | Yes | Played to the end |
 | Episodes 2 to 4 and the extra episodes | Yes | Not yet |
 | Raid mode | In progress | Briefly |
-| Online co-op | See below | Not yet |
+| Co-op and online Raid | See below | No, we only have one Vita |
 
 **Known problems:**
 
 - A steady 30 frames per second is not reached yet, mostly in fights with many enemies.
-- The inventory and the Raid results screen are still slow. For the main menu there is a fix, but it has not been measured on a Vita yet.
+- The Raid results screen was still slow (about 21 frames per second) when we last measured it.
 - Edges look jagged: the game draws its 3D picture at 720x408 and enlarges it.
 - Some sounds may still start late, or a voice line may end early.
-- Online play (Raid co-op) has not been tested. Changes that could make two consoles disagree about enemies or objects are
-  meant to switch themselves off during an online game, but nobody has tried this with two Vitas yet. If you can, please
-  [report how it went](#reporting-a-problem), and say whether both players had the patch.
+- **Playing with another person has not been tested at all.** We only have one Vita, so nobody has tried co-op or online
+  Raid with these patches yet. Changes that could make the two consoles disagree about enemies or objects are meant to
+  switch themselves off during a network game, but we could not check that. If you play together, please
+  [tell us how it went](#playing-with-another-person), even if everything worked.
 
 ## Installing
 
@@ -375,6 +376,18 @@ Open an issue and include:
 - what you did and what happened, with a screenshot if something looks wrong.
 
 Please say if it also happens without the patches.
+
+### Playing with another person
+
+Please also include:
+
+- whether both players had the patches, or only one, and which version each of you used;
+- who started the game and who joined;
+- what was different on the two Vitas: for example an enemy that was dead for one player and alive for the other, an item box or
+  door that was open on only one side, a player standing in the wrong place, or different results at the end of a mission;
+- whether the connection was lost, and what happened just before.
+
+If you can, try the same mission once more with the patches removed from both Vitas. That shows whether the patches cause it.
 
 ## Credits
 
