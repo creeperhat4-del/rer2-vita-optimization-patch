@@ -70,6 +70,8 @@ Other regions and versions of the Vita game are not supported. The patches rely 
 - Characters are lit by the lamps around them, and the flashlight has a softer edge.
 - Pieces of broken boxes no longer hang in the air.
 - Sounds start on time more often in busy scenes.
+- The health bar climbs smoothly when you heal.
+- The security camera look in the opening cutscene is back.
 
 The patch is meant to leave enemy behaviour, damage and difficulty exactly as they are.
 
@@ -86,7 +88,7 @@ The Vita version's textures are 2 to 8 times smaller than the PC's.
 - The colours of each stage. The PC version has them, the Vita version left them out, so dark areas looked grey.
 - Better light on people in 42 cutscenes. On the PC, the artists placed extra lamps for each shot, such as a soft light on the
   face or a bright edge along the hair. Most of them were left out on the Vita, and the patch brings them back. The rest of the game
-  keeps its normal light, and cutscenes that are finished videos don't change. Not seen on a Vita yet.
+  keeps its normal light, and cutscenes that are finished videos don't change. Seen on a Vita in Episode 1 only.
 - Repaired surfaces where a texture was stretched into stripes, such as door frames and pipes. The PC version has this fault
   too.
 
@@ -135,7 +137,7 @@ the graphics chip was the limit, in fights the processor.
 | Effects cost time even when nobody can see them | Sparks, dust and smoke are moved in every frame, in every direction | Unseen ones are updated less often |
 | Things that don't move are recalculated in every frame | The game doesn't check whether anything has changed | Objects at rest take a much shorter step |
 | Frame rate drops near machines with blades | They delete and rebuild their hit areas in every frame, near or far | Far away, this is done less often |
-| The main menu runs at about 15 frames per second | TV noise and other effects are calculated for every point of the whole screen | The picture behind them is drawn smaller, with shorter graphics programs. Not measured on a Vita yet |
+| The main menu runs at about 15 frames per second | TV noise and other effects are calculated for every point of the whole screen | The picture behind them is drawn smaller, with shorter graphics programs. It now runs at about 30, measured on a Vita |
 | Walls between you and a sound are looked up again in every frame | The game does this for every sound that is playing, to muffle it | The answer is kept for a few frames while you and the sound hardly move. What enemies hear is not changed. Not measured on a Vita yet |
 
 This brought most places in Episode 1 to 23 to 30 frames per second (measured on a Vita, details under [Status](#status)).
@@ -146,6 +148,8 @@ This brought most places in Episode 1 to 23 to 30 frames per second (measured on
 |---|---|---|
 | Very long loading: 129 seconds from the start to the first level | The game reads 4 KB at a time, with several file operations for each piece, and one thread does all the unpacking. The first level also unpacks 30,496 graphics programs, of which only a small part is ever used | Files stay open, larger pieces are read, more threads unpack, and many programs are only unpacked when they are first needed. Now 54 seconds, measured on a Vita |
 | The game freezes while loading | Two threads signal each other. If the timing is unlucky, one deletes the other's "done" signal and then waits for it forever | The signal is no longer deleted. The fix is four bytes long |
+| Stop of up to 3 seconds between two levels | To remove about 3,200 graphics programs from memory, the game goes through its whole list of programs again for each one | The list is read once. Not measured on a Vita yet |
+| Short stop before some cutscenes | For every value a cutscene moves, the game builds the full list of an object's properties, takes one entry and throws the list away. The opening scene does this 214 times for 25 objects | The list is built once and used for all values in a row that belong to the same object, about 7 times fewer lists. Not measured on a Vita yet |
 | Short freeze at checkpoints | The save is copied several times and checked with a slow calculation, all within one frame | The game makes one copy, and the rest happens in the background. The saved file is the same |
 | The loading screen never ends at doors that need both characters, and enemies keep attacking behind it | If a character is hit or grabbed at the wrong moment, the door gives up but never removes the loading screen. We found this by reading the code; it fits what we saw on the Vita | The loading screen is removed in that case too. Where such a door leads to the next stage, the game also pauses until loading is done |
 | Rare crash when changing areas | An effect that survives the change still uses the colours of an area that is already deleted | The link to the deleted area is removed |
@@ -155,13 +159,17 @@ This brought most places in Episode 1 to 23 to 30 frames per second (measured on
 | Problem | Cause | What we did |
 |---|---|---|
 | Blurry textures | They are 2 to 8 times smaller than on the PC | Patch 2 brings back larger ones, as far as the memory allows |
+| Blurry sky, and distant trees that look like blobs | The sky is stored at half size. The tree shapes were our own mistake: our repair for nets made their branches too thick | Patch 2 has the PC's sky, and trees with a soft edge. Not seen on a Vita yet |
+| Stripes in dark skies and shadows | The screen has too few steps between dark colours | Fine noise, too weak to notice, breaks up the stripes. Some stay, because they are part of the textures. Not seen on a Vita yet |
 | Nets and grates turn into dots from a distance | The wire is lost in the smaller copies of the texture | Patch 2 contains new small copies that keep the wire, also for branches, barbed wire and chains |
 | Textures stretched into stripes on door frames, beams and pipes | These surfaces got a strip of the texture only a few pixels wide. The PC version has the same mistake | They get a proper piece of the texture (patch 2) |
 | Grass or mud ends in a straight line | The upper ground layer is still fully visible where it stops | It fades out at its edge. Not checked by eye in the later stages yet |
 | Dark areas look grey | The colour settings of each stage were left out | Patch 2 brings back the PC's |
 | Characters have no shadows | They were removed for the Vita | We added simple ones that fall away from the lamps |
 | Characters look flat, or black beside a bright lamp | An even light, 5 to 20 times stronger than on the PC, hides their shape, and most lamps light only the room | Less even light, and the light of the room now reaches the characters |
-| Characters look flat in cutscenes | Most of the lamps the artists placed for each shot were left out | Patch 2 brings back the PC's lamps while such a scene runs, a little softer. Not seen on a Vita yet |
+| Characters look flat in cutscenes | Most of the lamps the artists placed for each shot were left out | Patch 2 brings back the PC's lamps while such a scene runs, a little softer |
+| The view through a security camera looks like any other shot | The scan lines over the picture were left out | They are back in the shots that have them on the PC. Not seen on a Vita yet |
+| The health bar jumps while healing | The game heals in portions, and the bar shows each one at once | The bar climbs smoothly. The healing itself is unchanged. Not seen on a Vita yet |
 | Blood glows in the dark | It ignores the light around it | It takes on the light of its surroundings |
 | Hits look like a red cloud | About 30 small 3D pieces and red smoke at once | Smaller, thinner pieces. Not seen on a Vita yet |
 | The flashlight has a hard edge | Its light doesn't fade out | A softer edge with faint rings, like a real flashlight |
@@ -179,6 +187,9 @@ This brought most places in Episode 1 to 23 to 30 frames per second (measured on
 Changing this much also broke things. We found and fixed these on the way:
 
 - **Better sound at 48 kHz was too much for the Vita.** It crackled, then went silent. That is why patch 3 uses 24 kHz.
+- **Voice lines that stopped halfway.** Our sound encoder used options of the format that Sony's own files never use. The PC
+  played them, but on the Vita the rest of the line was silent. All 12,893 sounds were made again without those options. We
+  have not confirmed on a Vita yet that this was the only cause.
 - **Larger textures used up the memory needed for saving.** The patch now always keeps some free.
 - **A freeze after loading a save.** It was probably caused by our code for doors, where two threads waited for each other. It
   was corrected and has not come back so far.
