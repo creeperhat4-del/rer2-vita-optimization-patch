@@ -70,7 +70,6 @@ Other regions and versions of the Vita game are not supported. The patches rely 
 - Characters are lit by the lamps around them, and the flashlight has a softer edge.
 - Pieces of broken boxes no longer hang in the air.
 - Sounds start on time more often in busy scenes.
-- The health bar climbs smoothly when you heal.
 - The security camera look in the opening cutscene is back.
 
 The patch is meant to leave enemy behaviour, damage and difficulty exactly as they are.
@@ -169,7 +168,6 @@ This brought most places in Episode 1 to 23 to 30 frames per second (measured on
 | Characters look flat, or black beside a bright lamp | An even light, 5 to 20 times stronger than on the PC, hides their shape, and most lamps light only the room | Less even light, and the light of the room now reaches the characters |
 | Characters look flat in cutscenes | Most of the lamps the artists placed for each shot were left out | Patch 2 brings back the PC's lamps while such a scene runs, a little softer |
 | The view through a security camera looks like any other shot | The scan lines over the picture were left out | They are back in the shots that have them on the PC. Not seen on a Vita yet |
-| The health bar jumps while healing | The game heals in portions, and the bar shows each one at once | The bar climbs smoothly. The healing itself is unchanged. Not seen on a Vita yet |
 | Blood glows in the dark | It ignores the light around it | It takes on the light of its surroundings |
 | Hits look like a red cloud | About 30 small 3D pieces and red smoke at once | Smaller, thinner pieces. Not seen on a Vita yet |
 | The flashlight has a hard edge | Its light doesn't fade out | A softer edge with faint rings, like a real flashlight |
