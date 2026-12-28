@@ -84,6 +84,9 @@ The Vita version's textures are 2 to 8 times smaller than the PC's.
 - Sharper light maps, with darker corners where walls and floors meet. The corners are stronger than on the PC, as a style
   choice.
 - The colours of each stage. The PC version has them, the Vita version left them out, so dark areas looked grey.
+- Better light on people in 42 cutscenes. On the PC, the artists placed extra lamps for each shot, such as a soft light on the
+  face or a bright edge along the hair. Most of them were left out on the Vita, and the patch brings them back. The rest of the game
+  keeps its normal light, and cutscenes that are finished videos don't change. Not seen on a Vita yet.
 - Repaired surfaces where a texture was stretched into stripes, such as door frames and pipes. The PC version has this fault
   too.
 
@@ -158,6 +161,7 @@ This brought most places in Episode 1 to 23 to 30 frames per second (measured on
 | Dark areas look grey | The colour settings of each stage were left out | Patch 2 brings back the PC's |
 | Characters have no shadows | They were removed for the Vita | We added simple ones that fall away from the lamps |
 | Characters look flat, or black beside a bright lamp | An even light, 5 to 20 times stronger than on the PC, hides their shape, and most lamps light only the room | Less even light, and the light of the room now reaches the characters |
+| Characters look flat in cutscenes | Most of the lamps the artists placed for each shot were left out | Patch 2 brings back the PC's lamps while such a scene runs, a little softer. Not seen on a Vita yet |
 | Blood glows in the dark | It ignores the light around it | It takes on the light of its surroundings |
 | Hits look like a red cloud | About 30 small 3D pieces and red smoke at once | Smaller, thinner pieces. Not seen on a Vita yet |
 | The flashlight has a hard edge | Its light doesn't fade out | A softer edge with faint rings, like a real flashlight |
@@ -270,6 +274,7 @@ The scripts only read your copies of the game. They make one folder for each pat
 2-textures/
   data/rer2perf/tex/                     the better textures
   data/rer2perf/tex.txt                  switches them on
+  data/rer2perf/scenes.bin               the lamps for the cutscenes
 3-sound/
   data/rer2perf/snd.bin                  the better sounds
   data/rer2perf/sndpk.txt                switches them on
@@ -299,6 +304,7 @@ always replace both.
 | To remove | Delete |
 |---|---|
 | Better textures | `ux0:data/rer2perf/tex/` and `ux0:data/rer2perf/tex.txt` |
+| Better light in cutscenes | `ux0:data/rer2perf/scenes.bin` |
 | Better sound | `ux0:data/rer2perf/snd.bin` and `ux0:data/rer2perf/sndpk.txt` |
 | Everything | `ux0:rePatch/PCSE00608/` and `ux0:data/rer2perf/` |
 
