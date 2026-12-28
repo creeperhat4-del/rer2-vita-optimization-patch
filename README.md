@@ -53,7 +53,7 @@ Other regions and versions of the Vita game are not supported. The patches rely 
 
 **Speed.** The Vita version draws far more than you can see. This patch leaves that out:
 
-- Walls, objects and rooms hidden behind other things are not drawn. What is visible from where was worked out in advance.
+- Walls, rooms, objects and enemies hidden behind other things are not drawn. What is visible from where was worked out in advance.
 - Characters, enemies and objects in the distance use fewer triangles.
 - Lamps that don't reach a surface are no longer calculated for it.
 - Work that one processor core did alone is shared with the others.
@@ -92,7 +92,7 @@ The Vita version's textures are 2 to 8 times smaller than the PC's.
 
 Faces, hair and hands stay as they are.
 
-**Space:** about 940 MB on the memory card for all episodes and Raid mode at the moment.
+**Space:** about 960 MB on the memory card for all episodes and Raid mode at the moment.
 
 ## 3. Better sound
 
