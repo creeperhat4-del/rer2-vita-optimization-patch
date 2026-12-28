@@ -1,4 +1,4 @@
-# Resident Evil Revelations 2 for PS Vita: performance, texture and sound patches
+# Resident Evil Revelations 2 for PS Vita: performance, texture and sound patches (BETA)
 
 Unofficial patches for the official PlayStation Vita version of Resident Evil Revelations 2. They make the game run faster,
 fix many of its bugs, and give it back textures and sounds closer to the PC version.
@@ -12,8 +12,10 @@ There are three patches and an optional icon, so you can take only what you want
 | 3 | [Better sound](#3-better-sound) | Clearer voices and effects, from the PC version | Optional |
 | + | [New icon](#optional-new-icon) | A LiveArea icon that is not squished | Optional |
 
-> **Status: in development. There is nothing to download yet.** How the installation will work is
-> described under [Installing](#installing), and what works so far under [Status](#status).
+> **This is a beta.** The patches are unfinished and still change often. Only Episode 1 has been played to the end on a real
+> Vita, and only small parts of the later episodes and Raid mode. Expect bugs, and possibly crashes. **Back up your save before
+> you install anything.** What works so far is listed under [Status](#status), and the steps are under
+> [Installing](#installing). If something breaks, please [report it](#reporting-a-problem).
 
 ## Please read first: these patches are vibecoded
 
@@ -43,7 +45,7 @@ You need your own legally obtained copies:
 | Patch 1 | The Vita game, **PCSE00608** (US) with update **1.04** |
 | Patches 2 and 3, and the icon | The same, and the PC version of the game |
 
-The better textures and sounds are the PC version's own. They can't be shared here, so scripts will make both patches on your
+The better textures and sounds are the PC version's own. They can't be shared here, so the scripts in `tools` make both patches on your
 PC, from your copy. Patch 1 also needs a changed copy of the Vita game's program, made from yours in the same way. What the
 scripts make is yours alone: never share it.
 
@@ -57,7 +59,7 @@ Other regions and versions of the Vita game are not supported. The patches rely 
 - Characters, enemies and objects in the distance use fewer triangles.
 - Lamps that don't reach a surface are no longer calculated for it.
 - Work that one processor core did alone is shared with the others.
-- Effects outside your view are updated less often.
+- Effects outside your view are updated less often, and distant ones are drawn more simply. Scoped weapons still show them in full.
 - When the graphics chip can't keep up, the 3D picture gets slightly narrower for that moment, by up to 9 %.
 
 **Loading.** Starting the game to the first level took 129 seconds. It now takes 54. The hitch at checkpoints is gone.
@@ -70,6 +72,7 @@ Other regions and versions of the Vita game are not supported. The patches rely 
 - Characters are lit by the lamps around them, and the flashlight has a softer edge.
 - Pieces of broken boxes no longer hang in the air.
 - Sounds start on time more often in busy scenes.
+- The logo on the title screen is sharper.
 - The security camera look in the opening cutscene is back.
 
 The patch is meant to leave enemy behaviour, damage and difficulty exactly as they are.
@@ -84,7 +87,8 @@ The Vita version's textures are 2 to 8 times smaller than the PC's.
 - Sharper textures for rooms, objects, glass and clothes, as far as the Vita's memory allows.
 - Sharper light maps, with darker corners where walls and floors meet. The corners are stronger than on the PC, as a style
   choice.
-- The colours of each stage. The PC version has them, the Vita version left them out, so dark areas looked grey.
+- The colours of each stage. The PC version has them, the Vita version left them out, so dark areas looked grey. When you
+  walk from one area to the next, the colours now change gradually.
 - Better light on people in 42 cutscenes. On the PC, the artists placed extra lamps for each shot, such as a soft light on the
   face or a bright edge along the hair. Most of them were left out on the Vita, and the patch brings them back. The rest of the game
   keeps its normal light, and cutscenes that are finished videos don't change. Seen on a Vita in Episode 1 only.
@@ -93,7 +97,7 @@ The Vita version's textures are 2 to 8 times smaller than the PC's.
 
 Faces, hair and hands stay as they are.
 
-**Space:** about 960 MB on the memory card for all episodes and Raid mode at the moment.
+**Space:** about 980 MB on the memory card for all episodes and Raid mode at the moment.
 
 ## 3. Better sound
 
@@ -112,7 +116,7 @@ The game's icon on the Vita is its wide title picture squeezed into a square, wh
 new icon shows the same picture in its real proportions, with the logo readable below the eye.
 
 It is separate from the three patches and changes nothing in the game (see
-[how to install it](#installing-the-icon-optional)). A script will make it from your own copies of the Vita
+[how to install it](#installing-the-icon-optional)). A script makes it from your own copies of the Vita
 and PC versions, because it consists of the game's art.
 
 ## What was wrong with the game, and how we fixed it
@@ -186,8 +190,9 @@ Changing this much also broke things. We found and fixed these on the way:
 
 - **Better sound at 48 kHz was too much for the Vita.** It crackled, then went silent. That is why patch 3 uses 24 kHz.
 - **Voice lines that stopped halfway.** Our sound encoder used options of the format that Sony's own files never use. The PC
-  played them, but on the Vita the rest of the line was silent. All 12,893 sounds were made again without those options. We
-  have not confirmed on a Vita yet that this was the only cause.
+  played them, but on the Vita the rest of the line was silent. We made all sounds again without those options, and some lines
+  were still cut off. We then found another difference: at pauses inside a line, Sony's encoder fills leftover space in its own
+  way, and ours did not. The encoder here does it like Sony's. We have not confirmed on a Vita yet that no line is cut off now.
 - **Larger textures used up the memory needed for saving.** The patch now always keeps some free.
 - **A freeze after loading a save.** It was probably caused by our code for doors, where two threads waited for each other. It
   was corrected and has not come back so far.
@@ -216,13 +221,17 @@ Speed in Episode 1, on a real Vita at the normal clock speed (processor 333 MHz,
 | Part of the game | Optimized | Tested on a real Vita |
 |---|---|---|
 | Episode 1 | Yes | Played to the end |
-| Episodes 2 to 4 and the extra episodes | Yes | Not yet |
+| Episodes 2 to 4 and the extra episodes | Yes, except the open areas | Only the start of Episode 2 |
 | Raid mode | In progress | Briefly |
 | Co-op and online Raid | See below | No, we only have one Vita |
 
 **Known problems:**
 
 - A steady 30 frames per second is not reached yet, mostly in fights with many enemies.
+- Large open areas are slower than the rest. In the fishing village at the start of Episode 2, we measured 24 frames per second in
+  the middle of the range, and less in big fights.
+- A partner or another friendly character may be invisible after loading a save, until you turn away and back again. We are looking
+  into it.
 - The Raid results screen was still slow (about 21 frames per second) when we last measured it.
 - Edges look jagged: the game draws its 3D picture at 720x408 and enlarges it.
 - Some sounds may still start late, or a voice line may end early.
@@ -233,8 +242,8 @@ Speed in Episode 1, on a real Vita at the normal clock speed (processor 333 MHz,
 
 ## Installing
 
-> **The scripts are not released yet**, so you can't follow these steps today. They show how the installation will work. File
-> names may still change before the first release.
+> **Beta:** these steps have not been tried by anyone but us yet. If a script stops or a step is unclear, please
+> [open an issue](#reporting-a-problem) with the full message it shows.
 
 There are two ways to install, plus the optional icon:
 
@@ -265,7 +274,7 @@ Then:
 
 ### Way A: with rePatch (recommended)
 
-**1. Make the files on your PC.** In the folder of the release, run:
+**1. Make the files on your PC.** Download this repository, open a terminal in its folder and run:
 
 ```
 python3 tools/make_all.py "<decrypted eboot.bin of update 1.04>" "<folder of the PC game>" output
@@ -290,7 +299,8 @@ The scripts only read your copies of the game. They make one folder for each pat
   data/rer2perf/sndpk.txt                switches them on
 ```
 
-This shows the main files only. The folders will contain a few more.
+This shows the main files only. The folders contain a few more. The folders `1-optimizations`, `2-textures` and `3-sound` in this
+repository are **not complete** by themselves: always install from `output`.
 
 **2. Copy patch 1.** Copy the contents of `1-optimizations` to `ux0:`. If the Vita asks whether to merge folders, say yes. You
 should now have:
@@ -324,7 +334,7 @@ If you use other rePatch mods for this game, delete only our two files from `ux0
 
 > **Not tested on a real Vita yet.** Use way A unless you are short of space and can reinstall the game.
 
-The game's data file, `package.dat`, still holds 0.8 GB of old files that update 1.04 has replaced. A script will make a copy
+The game's data file, `package.dat`, still holds 0.8 GB of old files that update 1.04 has replaced. A script makes a copy
 without them: 1.62 GB instead of 2.45 GB. Nothing the updated game uses is left out.
 
 The better textures and sounds still stay in `ux0:data/rer2perf/`. They are too big for the memory the game sets aside for its
@@ -380,6 +390,7 @@ Vita warmer. All speeds listed under [Status](#status) were measured at the norm
 Open an issue and include:
 
 - which of the three patches you use, and whether you installed them the first or the second way (A or B);
+- the date or version of the beta you downloaded;
 - your Vita model, firmware, clock speeds and other plugins;
 - the episode or Raid mission, and roughly where you were;
 - what you did and what happened, with a screenshot if something looks wrong.
