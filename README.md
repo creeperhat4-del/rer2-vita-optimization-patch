@@ -1,5 +1,37 @@
 # Resident Evil Revelations 2 for PS Vita: performance, texture and sound patches (BETA)
 
+## Changelog
+
+There are no separate releases. Every update goes into this repository and is listed here, newest first. To update, download the
+repository again, run the script again, and copy the new files over the old ones (see [Installing](#installing)).
+
+### Coming next (not in the files here yet)
+
+We are playing this version on a real Vita now. The first impression is that it runs clearly better, but we have not measured it
+yet.
+
+**Speed**
+- Characters, enemies, weapons and parts of the levels use fewer triangles, mostly in the distance.
+- Many walls in Raid mode get a shorter graphics program.
+
+**Picture**
+- New light in the levels: darker corners, moonlight only where the moon can be seen, and light that bounces off coloured
+  surfaces. Dark places stay dark.
+- Walls and floors look less flat, because their bumps are now part of the texture.
+- Large surfaces such as the ground stay sharp further away.
+
+**Fixes**
+- The frame rate could drop to 4 or 5 when a spider lost its position while climbing. We think a division by zero in the original
+  game causes this. The fix has only been tested in an emulator so far.
+
+### 29 December 2026: first beta
+
+- The first public version of the three patches: [optimizations](#1-optimizations), [better textures](#2-better-textures) and
+  [better sound](#3-better-sound), plus the [new icon](#optional-new-icon).
+- Scripts that make the files from your own copies of the game.
+
+## About these patches
+
 Unofficial patches for the official PlayStation Vita version of Resident Evil Revelations 2. They make the game run faster,
 fix many of its bugs, and give it back textures and sounds closer to the PC version.
 
