@@ -64,7 +64,7 @@ def softleaf(top,drop,n):
             if k.all(): break
             s=sum(np.roll(q*k[...,None],d,x) for d in(1,-1) for x in(0,1)); m=sum(np.roll(k.astype(np.float32),d,x) for d in(1,-1) for x in(0,1)); w=(~k)&(m>0); q=np.where(w[...,None],s/np.maximum(m,1)[...,None],q); k=k|w
         q=np.where(k[...,None],q,q[k].mean(0) if k.any() else 60)
-        t=float(np.quantile(a,1-share)); al=np.clip(a+(.5-min(max(t,.02),.98)),0,1) if 0<share<1 else a
+        t=float(np.quantile(a,1-share)); al=np.clip(a+(.5-min(max(t,.02),.98)),0,1) if l and 0<share<1 else a
         out.append((q,al*255))
     return out
 def bc4enc(A):
@@ -126,7 +126,7 @@ def nenc(img):  # float h,w,3 (0..255) -> BC1 blocks, four colours: ends on the 
         a=np.where(ok[:,None],(bb[:,None]*ra-ab[:,None]*rb)/de,pa); b=np.where(ok[:,None],(aa[:,None]*rb-ab[:,None]*ra)/de,pb)
     A,Z,q,_=best; o=np.zeros((len(B),2),np.uint32); o[:,0]=A|(Z<<16); o[:,1]=(q.astype(np.uint32)<<(2*np.arange(16,dtype=np.uint32))).sum(1,dtype=np.uint32); return o.view(np.uint8).reshape(-1,8)
 
-# --- light maps: no burnt white, darker corners
+# --- light maps: no burnt white
 LW=np.array([.3,.59,.11])
 def pal8(a,d):
     p=np.zeros((len(a),8),np.int32); p[:,0]=a; p[:,1]=d; f=a>d
@@ -141,24 +141,47 @@ def soft(b,knee,room):
     al=np.maximum(al,1); L=(rgb/al[...,None])@LW; t=np.where(L>knee,knee+room*(1-np.exp(-(L-knee)/room)),L); hot=(L>knee*1.02).any(1); o=b.copy()
     if hot.any(): o[hot,:8]=enc4(np.clip(np.rint(al[hot]*L[hot]/np.maximum(t[hot],1e-6)),0,255).astype(np.int32))
     return o,hot.mean(),L.max(),(L>1.5).mean()
-def resize(v,h,w):
-    s=v.shape[0]
-    if (h,w)==(s,s): return v
-    if h<=s and w<=s and s%h==0 and s%w==0: return v.reshape(h,s//h,w,s//w,-1).mean((1,3)).reshape((h,w)+v.shape[2:])
-    y=np.clip((np.arange(h)+.5)*s/h-.5,0,s-1); x=np.clip((np.arange(w)+.5)*s/w-.5,0,s-1); i=y.astype(int); j=x.astype(int); a=(y-i); b=(x-j); i1=np.minimum(i+1,s-1); j1=np.minimum(j+1,s-1); a=a.reshape((-1,1)+(1,)*(v.ndim-2)); b=b.reshape((1,-1)+(1,)*(v.ndim-2))
-    return (v[i][:,j]*(1-a)+v[i1][:,j]*a)*(1-b)+(v[i][:,j1]*(1-a)+v[i1][:,j1]*a)*b
 def unpack(b,z,w,h):
     t=bc1(np.ascontiguousarray(b[:,-8:]),z==16).astype(np.float32); t[:,:,3]=bc4(np.ascontiguousarray(b[:,:8])) if z==16 else 255
     return t.reshape(h//4,w//4,4,4,4).swapaxes(1,2).reshape(h,w,4)/255
-def corners(b,z,w,h,f,add):
-    """blocks of a light map (light = rgb / alpha) x darkness f + base light; blocks that do not change stay as they are"""
-    t=unpack(b,z,w,h); L=t[...,:3]/np.maximum(t[...,3:],1/255); N=L*resize(f,h,w)[...,None]
-    if add is not None: N=N+resize(add,h,w)
+# --- new light: the PC's light map x our own calculation (light bounced through the room, darker corners)
+_C8=np.array([[np.cos((2*x+1)*u*np.pi/16)*(np.sqrt(1/8) if u==0 else .5) for x in range(8)] for u in range(8)],np.float32)
+_W8=(1+.12*(np.arange(8)[:,None]+np.arange(8)[None])).astype(np.float32)
+_ZZ=sorted(((u,v) for u in range(8) for v in range(8)),key=lambda t:(t[0]+t[1],t[0])); LOW=.02
+def fac_read(path):
+    """factor file of a stage -> {number of the light map: (factor grid h,w,3 as power of two, moved points or None)}. Made by our own light calculation; without the PC's light map it is no picture."""
+    import lzma,struct
+    d=lzma.decompress(open(path,'rb').read()); assert d[:4]==b'LMF1',path; n,=struct.unpack_from('<I',d,4); p=8; out={}
+    for _ in range(n):
+        h8,h,w,step,mh,mw=struct.unpack_from('<I2Hf2H',d,p); p+=16; full=w>>15; w&=32767; G=[]
+        for i in range(3):
+            H,W=(h,w) if i==0 or full else (h//2,w//2); m=H*W//64; q=np.frombuffer(d,np.int8,H*W,p).astype(np.int32); p+=H*W; k=np.nonzero(q==-128)[0]; q[k]=np.frombuffer(d,'<i2',len(k),p); p+=2*len(k)
+            c=np.zeros((H//8,W//8,8,8),np.float32)
+            for j,(u,v) in enumerate(_ZZ): c[...,u,v]=q[j*m:j*m+m].reshape(H//8,W//8)
+            c*=_W8*step*(1 if i==0 else 1.5); G.append(np.einsum('ux,abuv,vy->abxy',_C8,c,_C8,optimize=True).swapaxes(1,2).reshape(H,W))
+        y,r,b=G[0],grid(G[1],h,w),grid(G[2],h,w); g=-(.3*r+.11*b)/.59; mv=None
+        if mh:
+            z=np.frombuffer(d,np.uint8,4*mh*mw,p).reshape(2,2,mh,mw).astype(np.uint16); p+=4*mh*mw; z=(z[:,0]|(z[:,1]<<8)).astype(np.int16).astype(np.int64); mv=(np.cumsum(np.cumsum(z,1),2).astype(np.int16)/8.).transpose(1,2,0)
+        out['%08x'%h8]=(np.exp2(np.stack([y+r,y+g,y+b],-1)),mv)
+    assert p==len(d); return out
+def grid(g,h,w):                                          # a grid drawn at another size, soft between the points
+    H,W=g.shape[:2]
+    if (H,W)==(h,w): return g
+    if h<=H and w<=W: return g.reshape(h,H//h,w,W//w,-1).mean((1,3)).reshape((h,w)+g.shape[2:])
+    e=(None,)*(g.ndim-2); y=np.clip((np.arange(h)+.5)*H/h-.5,0,H-1); x=np.clip((np.arange(w)+.5)*W/w-.5,0,W-1); i=y.astype(int); j=x.astype(int); a=(y-i).astype(np.float32)[(slice(None),None)+e]; b=(x-j).astype(np.float32)[(None,slice(None))+e]; i1=np.minimum(i+1,H-1); j1=np.minimum(j+1,W-1)
+    q=g[i]*(1-a)+g[i1]*a; return q[:,j]*(1-b)+q[:,j1]*b
+def lightof(t): return t[...,:3]/np.maximum(t[...,3:],1/255)
+def moved(L,mv):                                          # the PC arranges some light maps differently: every point fetched from its place there; then the bright spots softened as in soft()
+    h,w=L.shape[:2]; x=mv[...,0]-.5; y=mv[...,1]-.5; i=np.floor(y).astype(int); j=np.floor(x).astype(int); a=(y-i)[...,None]; b=(x-j)[...,None]; f=lambda u,v:L[np.clip(u,0,h-1),np.clip(v,0,w-1)]
+    q=(f(i,j)*(1-b)+f(i,j+1)*b)*(1-a)+(f(i+1,j)*(1-b)+f(i+1,j+1)*b)*a; Y=np.maximum(q@LW,1e-6); return q*(np.where(Y>1,1+.8*(1-np.exp(-(Y-1)/.8)),Y)/Y)[...,None]
+def pack_light(N,z):                                      # light -> blocks
+    h,w=N.shape[:2]; a=np.minimum(1,1/np.maximum(N.max(-1),1e-6)); o=bc1enc(np.clip(N*a[...,None],0,1).astype(np.float32)*255)
+    if z==8: return o
+    return np.concatenate([enc4(np.rint(a*255).reshape(h//4,4,w//4,4).swapaxes(1,2).reshape(-1,16)),o],1)
+def relight(b,z,L,F):
+    """blocks b hold the light L (h,w,3): new light = (L + LOW) x factor - LOW; blocks that do not change stay as they are"""
+    h,w=L.shape[:2]; N=np.maximum((L+LOW)*grid(F,h,w)-LOW,0)
     if z==8: N=np.minimum(N,1)
-    d=(np.abs(N-L).max(-1).reshape(h//4,4,w//4,4).max((1,3)).ravel()>=.004); o=b.copy()
-    if d.any():
-        a=np.minimum(1,1/np.maximum(N.max(-1),1e-6)); q=np.dstack([np.clip(N*a[...,None],0,1),a])*255
-        B=q.reshape(h//4,4,w//4,4,4).swapaxes(1,2).reshape(-1,16,4)[d]; m=len(B)
-        o[d,-8:]=bc1enc(B[...,:3].reshape(m,4,4,3).swapaxes(0,1).reshape(4,4*m,3))
-        if z==16: o[d,:8]=enc4(np.rint(B[...,3]))
-    return o
+    n=pack_light(N,z)
+    if b is None: return n
+    d=np.abs(N-L).max(-1).reshape(h//4,4,w//4,4).max((1,3)).ravel()>=.004; o=b.copy(); o[d]=n[d]; return o

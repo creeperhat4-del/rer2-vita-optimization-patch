@@ -5,24 +5,30 @@
 There are no separate releases. Every update goes into this repository and is listed here, newest first. To update, download the
 repository again, run the script again, and copy the new files over the old ones (see [Installing](#installing)).
 
-### Coming next (not in the files here yet)
+### 29 December 2026: second beta
 
-We are playing this version on a real Vita now. The first impression is that it runs clearly better, but we have not measured it
-yet.
+This update changes patches 1 and 2. Patch 3 (sound) stays the same. Copy both folders again, because they belong together. An
+earlier build with most of these changes is being played on a real Vita now, and the first impression is that it runs clearly
+better. We have not measured it yet. This exact version has only been tested in an emulator.
 
 **Speed**
 - Characters, enemies, weapons and parts of the levels use fewer triangles, mostly in the distance.
 - Many walls in Raid mode get a shorter graphics program.
 
 **Picture**
-- New light in the levels: darker corners, moonlight only where the moon can be seen, and light that bounces off coloured
-  surfaces. Dark places stay dark.
-- Walls and floors look less flat, because their bumps are now part of the texture.
+- New light in every stage: darker corners, moonlight only where the moon can be seen, and light
+  that bounces off coloured surfaces. Dark places stay dark.
+- Many walls and floors look less flat, because their bumps are now painted into the texture.
 - Large surfaces such as the ground stay sharp further away.
 
 **Fixes**
 - The frame rate could drop to 4 or 5 when a spider lost its position while climbing. We think a division by zero in the original
   game causes this. The fix has only been tested in an emulator so far.
+
+**Space:** patch 1 now takes about 245 MB on the memory card, patch 2 about 1 GB.
+
+**Scripts**
+- The files for the light maps are new. Please delete the old `tools` folder instead of copying the new one over it.
 
 ### 29 December 2026: first beta
 
@@ -88,7 +94,7 @@ Other regions and versions of the Vita game are not supported. The patches rely 
 **Speed.** The Vita version draws far more than you can see. This patch leaves that out:
 
 - Walls, rooms, objects and enemies hidden behind other things are not drawn. What is visible from where was worked out in advance.
-- Characters, enemies and objects in the distance use fewer triangles.
+- Characters, enemies, objects and parts of the levels in the distance use fewer triangles.
 - Lamps that don't reach a surface are no longer calculated for it.
 - Work that one processor core did alone is shared with the others.
 - Effects outside your view are updated less often, and distant ones are drawn more simply. Scoped weapons still show them in full.
@@ -103,6 +109,7 @@ Other regions and versions of the Vita game are not supported. The patches rely 
 - Blood no longer glows in dark rooms.
 - Characters are lit by the lamps around them, and the flashlight has a softer edge.
 - Pieces of broken boxes no longer hang in the air.
+- New light in the levels, with darker corners and light that bounces off coloured surfaces (part of it comes with patch 2).
 - Sounds start on time more often in busy scenes.
 - The logo on the title screen is sharper.
 - The security camera look in the opening cutscene is back.
@@ -117,6 +124,7 @@ The causes of these problems, and the others we found, are described under
 The Vita version's textures are 2 to 8 times smaller than the PC's.
 
 - Sharper textures for rooms, objects, glass and clothes, as far as the Vita's memory allows.
+- Bumps painted into many walls and floors, so they look less flat.
 - Sharper light maps, with darker corners where walls and floors meet. The corners are stronger than on the PC, as a style
   choice.
 - The colours of each stage. The PC version has them, the Vita version left them out, so dark areas looked grey. When you
@@ -129,7 +137,7 @@ The Vita version's textures are 2 to 8 times smaller than the PC's.
 
 Faces, hair and hands stay as they are.
 
-**Space:** about 980 MB on the memory card for all episodes and Raid mode at the moment.
+**Space:** about 1 GB on the memory card for all episodes and Raid mode at the moment.
 
 ## 3. Better sound
 
@@ -294,9 +302,9 @@ You need:
 - the game with update 1.04, and for patches 2 and 3 the PC version, as listed under
   [No game files included](#no-game-files-included);
 - a PC to run the scripts, and a way to copy files to the Vita (VitaShell's USB or FTP connection);
-- on that PC: Python 3.9 or newer, numpy for patch 2, and ffmpeg plus a C compiler (gcc or clang) for patch 3. About 1.5 GB of
+- on that PC: Python 3.9 or newer, numpy for patch 2, and ffmpeg plus a C compiler (gcc or clang) for patch 3. About 1.7 GB of
   free space;
-- up to about 1.2 GB of free space on `ux0:` for all three patches.
+- up to about 1.5 GB of free space on `ux0:` for all three patches.
 
 Then:
 
@@ -332,7 +340,7 @@ Only the optimizations, without the PC game:
 python3 tools/make_all.py eboot.bin - output 1
 ```
 
-On Windows, write `python` instead of `python3`. All three patches take about 10 to 30 minutes, patch 1 alone only a few seconds.
+On Windows, write `python` instead of `python3`. All three patches take about 15 to 45 minutes, patch 1 alone only a few seconds.
 At the end, the script says `All files are there`. If your `eboot.bin` is still encrypted or from another version, it stops
 and says so, and writes nothing.
 
@@ -378,6 +386,8 @@ always replace both.
 |---|---|
 | Better textures | `ux0:data/rer2perf/tex/` and `ux0:data/rer2perf/tex.txt` |
 | Better light in cutscenes | `ux0:data/rer2perf/scenes.bin` |
+| New light in the levels | `ux0:data/rer2perf/ptl.txt` |
+| Simpler models in the distance (if you see holes in one) | `ux0:data/rer2perf/lean.txt` and `ux0:data/rer2perf/lev.txt` |
 | Better sound | `ux0:data/rer2perf/snd.bin` and `ux0:data/rer2perf/sndpk.txt` |
 | Everything | `ux0:rePatch/PCSE00608/` and `ux0:data/rer2perf/` |
 

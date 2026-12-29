@@ -149,6 +149,8 @@
 1-optimizations/data/rer2perf/lamp/l2509.bin
 1-optimizations/data/rer2perf/lampstep.txt
 1-optimizations/data/rer2perf/lastz.txt
+1-optimizations/data/rer2perf/lean.txt
+1-optimizations/data/rer2perf/lev.txt
 1-optimizations/data/rer2perf/lightfit.txt
 1-optimizations/data/rer2perf/mat.bin
 1-optimizations/data/rer2perf/mat.txt
@@ -162,11 +164,15 @@
 1-optimizations/data/rer2perf/propenemy.txt
 1-optimizations/data/rer2perf/propray.txt
 1-optimizations/data/rer2perf/propwalk.txt
+1-optimizations/data/rer2perf/ptl.txt
 1-optimizations/data/rer2perf/pvfilm.txt
 1-optimizations/data/rer2perf/pvlean.txt
 1-optimizations/data/rer2perf/pvs.txt
 1-optimizations/data/rer2perf/pvs/enfar.bin
 1-optimizations/data/rer2perf/pvs/far.bin
+1-optimizations/data/rer2perf/pvs/lean.bin
+1-optimizations/data/rer2perf/pvs/lev.bin
+1-optimizations/data/rer2perf/pvs/ptl.bin
 1-optimizations/data/rer2perf/pvs/s0100.bin
 1-optimizations/data/rer2perf/pvs/s0101.bin
 1-optimizations/data/rer2perf/pvs/s0102.bin
@@ -401,6 +407,7 @@
 2-textures/data/rer2perf/edge.bin
 2-textures/data/rer2perf/edge.txt
 2-textures/data/rer2perf/edgemix.bin
+2-textures/data/rer2perf/fartex.txt
 2-textures/data/rer2perf/grade.bin
 2-textures/data/rer2perf/grade.txt
 2-textures/data/rer2perf/paint.bin
@@ -409,6 +416,7 @@
 2-textures/data/rer2perf/scenes.bin
 2-textures/data/rer2perf/tex.txt
 2-textures/data/rer2perf/tex/chara.bin
+2-textures/data/rer2perf/tex/far.bin
 2-textures/data/rer2perf/tex/s0100.bin
 2-textures/data/rer2perf/tex/s0101.bin
 2-textures/data/rer2perf/tex/s0102.bin

@@ -11,7 +11,7 @@ os.environ.setdefault('OMP_NUM_THREADS','1'); os.environ.setdefault('OPENBLAS_NU
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import texops as T
+import texops as T, texrelief as TR
 TEX=0x241f5deb; BLOCK={0x85:8,0x87:16}; ARC=None; _dir={}
 def find_arc(root):
     for d in(root,*(os.path.join(root,x) for x in sorted(os.listdir(root)) if os.path.isdir(os.path.join(root,x)))):
@@ -52,12 +52,12 @@ def redder(b,z,k):
     a[:,at:at+4]=np.ascontiguousarray(q).view(np.uint8); return a.tobytes()
 _f={}
 def _fac(st):
-    if st not in _f: _f[st]=dict(np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'corners',st+'.npz')))
+    if st not in _f: _f.clear(); _f[st]=T.fac_read(os.path.join(os.path.dirname(os.path.abspath(__file__)),'corners',st+'.lmf'))
     return _f[st]
 def make(job):
     """op: C = the PC's blocks from size level `l` on | H = the same, largest size made again from the next larger one | N<l0> = net, all sizes made again from level l0 | M<l0> = the same for pictures with 8 bits of alpha, level l0 itself stays
-    T = trees: soft edge, made from the largest PC picture | B = bump map | L<stage>:<entry> = light map: bright places softened, darkness of our own calculation from corners/<stage>.npz | +R<factor> = more red | +G<r,g,b,r,g,b> = colour x factor + offset"""
-    i,arc,name,fmt,w,h,mips,size,l,op=job; z=BLOCK[fmt>>24]; op,_,gain=op.partition('+G'); op,_,red=op.partition('+R'); gain=np.array([float(v) for v in gain.split(',')],np.float32) if gain else None; d=pc_file(arc,name); out=[]
+    T = trees: soft edge, made from the largest PC picture | B = bump map | L<stage>:<entry> = light map: bright places softened, then times the factors of our own light calculation (corners/<stage>.lmf) | +R<factor> = more red | +P<archive>|<bump map> or +P= : painted relief from the PC's bump map, or from the picture itself (texrelief.py) | +G<r,g,b,r,g,b> = colour x factor + offset"""
+    i,arc,name,fmt,w,h,mips,size,l,op=job; z=BLOCK[fmt>>24]; op,_,bump=op.partition('+P'); op,_,gain=op.partition('+G'); op,_,red=op.partition('+R'); gain=np.array([float(v) for v in gain.split(',')],np.float32) if gain else None; d=pc_file(arc,name); out=[]
     if gain is not None:                                       # another brightness than the PC's, as on the Vita: all sizes made again
         for j in range(mips):
             q=pixels(d,l+j)[...,:3].astype(np.float32)
@@ -83,17 +83,16 @@ def make(job):
                 b=np.concatenate([al,np.ascontiguousarray(x[0]).view(np.uint8).reshape(-1,8)],1)
             out.append(order(b,W,H))
     elif op[0]=='L':
-        st,_,h8=op[1:].partition(':'); fac=_fac(st) if st else {}; f=fac.get('f'+h8); add=fac.get('a'+h8)
-        if f is not None: f=(f/63.)**2
-        if add is not None: add=add/63.*float(fac['m'+h8])
-        z0=16 if head(d)[3]!=20 else 8; px=None
+        st,_,h8=op[1:].partition(':'); fac,mv=_fac(st)[h8] if st else (None,None); z0=16 if head(d)[3]!=20 else 8; px=None; light=None
         for j in range(mips):
-            if z==16: b,W,H=blocks(d,l+j,16); b=T.soft(b,1.,.8)[0]
+            if mv is not None:                                          # the PC arranges this one differently
+                light=np.minimum(T.moved(T.lightof(pixels(d,l).astype(np.float32)/255),mv).astype(np.float32),1e9 if z==16 else 1) if j==0 else light.reshape(light.shape[0]//2,2,light.shape[1]//2,2,3).mean((1,3)); H,W=light.shape[:2]; b=None
+            elif z==16: b,W,H=blocks(d,l+j,16); b=T.soft(b,1.,.8)[0]; light=T.lightof(T.unpack(b,16,W,H)) if fac is not None else None
             else:                                                       # the Vita's kind without alpha: light at most 1
                 if px is None: px=pixels(d,l).astype(np.float32); px=np.clip(px[...,:3]/np.maximum(px[...,3:],1)*255 if z0==16 else px[...,:3],0,255)
                 else: px=px.reshape(px.shape[0]//2,2,px.shape[1]//2,2,3).mean((1,3))
-                H,W=px.shape[:2]; b=T.nenc(px)
-            if f is not None: b=T.corners(b,z,W,H,f,add)
+                H,W=px.shape[:2]; b=T.nenc(px); light=px/255
+            if fac is not None: b=T.relight(b,z,light,fac)
             out.append(order(b,W,H))
     elif op[0]=='T':
         for q,al in T.softleaf(pixels(d,0),l,mips): out.append(order(T.bc3enc(q,al),al.shape[1],al.shape[0]))
@@ -102,7 +101,12 @@ def make(job):
         while min(t.shape[:2])>=4 and len(out)<mips: out.append(order(T.nenc(T.rgb(t)),t.shape[1],t.shape[0])); t=T.nhalf(t)
     else: raise RuntimeError('unknown step '+op)
     b=b''.join(out)[:size]; assert len(b)==size,(name,op,len(b),size)
-    return i,redder(b,z,float(red)) if red else b
+    if red: b=redder(b,z,float(red))
+    if bump:
+        if bump=='=': a=pixels(d,0)/255.; D=TR.from_colour(a)
+        else: D=TR.from_bump(pixels(pc_file(*bump.split('|',1)),0)/255.)
+        b=TR.paint(b,z,w,h,mips,D)
+    return i,b
 def start(a): global ARC; ARC=a
 def main():
     global ARC
