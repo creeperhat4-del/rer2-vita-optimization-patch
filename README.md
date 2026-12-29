@@ -274,14 +274,35 @@ Then:
 
 ### Way A: with rePatch (recommended)
 
-**1. Make the files on your PC.** Download this repository, open a terminal in its folder and run:
+**1. Make the files on your PC.** Two parts of the patches can't be in this repository, because they consist of the game: the
+changed game program (`eboot.bin`) and the better textures and sounds. The scripts make them from your own files. You need:
+
+| File | What it is |
+|---|---|
+| `eboot.bin` | The **decrypted** program of PCSE00608 from update 1.04, not the one from the base game. As an `.elf` it is 28,320,948 bytes, as an uncompressed `eboot.bin` 28,325,044 bytes. Both work |
+| The folder of the PC game | The one with `nativePCNext` in it. Only for patches 2 and 3 |
+
+Then:
+
+1. On this page, press **Code > Download ZIP** and unpack it.
+2. Put your `eboot.bin` into the unpacked folder, next to `README.md`.
+3. Open a terminal in that folder and run **one** of these commands:
+
+All three patches (put in the path of your PC game):
 
 ```
-python3 tools/make_all.py "<decrypted eboot.bin of update 1.04>" "<folder of the PC game>" output
+python3 tools/make_all.py eboot.bin "C:/Games/Resident Evil Revelations 2" output
 ```
 
-To make only some of the patches, add their numbers at the end, for example `1 3`. Patch 1 alone doesn't need the PC game: write
-`-` instead of its folder.
+Only the optimizations, without the PC game:
+
+```
+python3 tools/make_all.py eboot.bin - output 1
+```
+
+On Windows, write `python` instead of `python3`. All three patches take about 10 to 30 minutes, patch 1 alone only a few seconds.
+At the end, the script says `All files are there`. If your `eboot.bin` is still encrypted or from another version, it stops
+and says so, and writes nothing.
 
 The scripts only read your copies of the game. They make one folder for each patch, with the same layout as the Vita's `ux0:`:
 

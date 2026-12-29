@@ -1,3 +1,6 @@
 output/
 __pycache__/
 tools/at9enc*
+eboot.bin
+*.elf
+*.self
